@@ -10,7 +10,7 @@ on:
 
 concurrency:
   # only one instance of test suite per PR at one time
-  group: pr-${{ github.event.number }}
+  group: pr-${{ github.event.number }}-${{ github.workflow }}
   cancel-in-progress: true
 
 permissions:
