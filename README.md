@@ -83,7 +83,8 @@ A collection of sample applications that can be built using Paketo Buildpacks.
 * [HTTPD](/web-servers/httpd-sample)
 * [NGINX](/web-servers/nginx-sample)
 * [Zero Configuration](/web-servers/no-config-file-sample)
-* [JavaScript Frontend](/web-servers/javascript-frontend-sample)
+* [React Frontend](/web-servers/react-frontend-sample)
+* [Angular Frontend](/web-servers/angular-nginx-sample)
 
 ## Testing Samples
 To run integration tests that `pack build` each of the sample apps, use
@@ -92,7 +93,7 @@ To run integration tests that `pack build` each of the sample apps, use
 For example, to run tests for the Go and .NET Core samples with the Paketo tiny
 and base builders, run:
 ```
-./smoke.sh --builder paketobuildpacks/builder-jammy-tiny:latest \
+./scripts/smoke.sh --builder paketobuildpacks/builder-jammy-tiny:latest \
            --builder paketobuildpacks/builder-jammy-base:latest \
            --suite go \
            --suite dotnet-core
