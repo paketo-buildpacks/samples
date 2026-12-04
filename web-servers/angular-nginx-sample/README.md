@@ -2,15 +2,27 @@
 
 ## Building
 
-`pack build angular-nginx-sample --buildpack paketo-buildpacks/web-servers --env BP_NODE_RUN_SCRIPTS=build --env BP_WEB_SERVER=nginx --env BP_WEB_SERVER_ROOT=dist/my-project-name --env BP_WEB_SERVER_ENABLE_PUSH_STATE=true`
+```bash
+pack build angular-nginx-sample \
+  --builder docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest \
+  --buildpack docker.io/paketobuildpacks/web-servers:latest \
+  --env BP_NODE_RUN_SCRIPTS=build \
+  --env BP_WEB_SERVER=nginx \
+  --env BP_WEB_SERVER_ROOT=dist/my-project-name \
+  --env BP_WEB_SERVER_ENABLE_PUSH_STATE=true
+```
 
 ## Running
 
-`docker run --interactive --tty --init --env PORT=8080 --publish 8080:8080 angular-nginx-sample`
+```bash
+docker run --interactive --tty --init --env PORT=8080 --publish 8080:8080 angular-nginx-sample
+```
 
 ## Viewing
 
-`curl http://localhost:8080`
+```bash
+curl http://localhost:8080
+```
 
 ## Providing your own nginx.conf
 

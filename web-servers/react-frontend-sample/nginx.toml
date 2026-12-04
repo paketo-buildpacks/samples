@@ -1,10 +1,11 @@
 [build]
+builder = "docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest"
 exclude = [
     "/README.md",
 ]
 
   [[build.buildpacks]]
-  uri = "paketo-buildpacks/web-servers"
+  uri = "docker.io/paketobuildpacks/web-servers:latest"
 
   [[ build.env ]]
     name="BP_NODE_RUN_SCRIPTS"
