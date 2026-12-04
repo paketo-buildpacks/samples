@@ -7,6 +7,7 @@ on:
     - main
     paths:
     - 'web-servers/**'
+    - '.github/workflows/test-pull-request-web-servers.yml'
 
 jobs:
   smoke:
@@ -21,8 +22,13 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v6
 
+    # Causes errors when exporting images with pack
+    - name: Disable containerd snapshotter
+      run: |
+        echo '{"features": {"containerd-snapshotter": false}}' | sudo tee /etc/docker/daemon.json
+        sudo systemctl restart docker
+
     - name: Test Web Servers Samples
       run: |
         ./scripts/smoke.sh --suite web-servers \
-                           --builder paketobuildpacks/builder-jammy-full:latest \
-                           --builder paketobuildpacks/builder-jammy-base:latest
+                           --builder paketobuildpacks/ubuntu-resolute-builder:latest
