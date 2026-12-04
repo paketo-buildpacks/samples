@@ -13,6 +13,9 @@ concurrency:
   group: pr-${{ github.event.number }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   smoke:
     name: Smoke Tests
@@ -27,12 +30,14 @@ jobs:
         - 'paketobuildpacks/builder-jammy-tiny:latest'
     steps:
     - name: Setup Go
-      uses: actions/setup-go@v3
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version: 1.18.x
+        go-version: 1.25.x
 
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
 
     - name: Test ${language} Samples
       run: |

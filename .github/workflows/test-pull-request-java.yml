@@ -8,6 +8,9 @@ on:
     paths:
       - "java/**"
 
+permissions:
+  contents: read
+
 jobs:
   prepare:
     name: Prepare
@@ -16,8 +19,9 @@ jobs:
       matrix: ${{ steps.paths.outputs.matrix }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Discover changed paths
         id: paths
@@ -73,16 +77,20 @@ jobs:
 
     steps:
       - name: Setup Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.25.x
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Smoke Test Java samples
+        env:
+          SAMPLE_FOLDER: ${{ matrix.java_sample_folder }}
         run: |
-          echo "About to run the smoke test script against this suite folder: ${{ matrix.java_sample_folder }}/smoke_test"
+          echo "About to run the smoke test script against this suite folder: $SAMPLE_FOLDER/smoke_test"
           export TESTCONTAINERS_RYUK_DISABLED=true
           export TESTCONTAINERS_RYUK_CONTAINER_PRIVILEGED=true
 
@@ -93,5 +101,5 @@ jobs:
           # work here too.
           BUILDER_IMAGE="paketobuildpacks/ubuntu-resolute-builder:latest"
 
-          ./scripts/smoke.sh --suite "${{ matrix.java_sample_folder }}" \
+          ./scripts/smoke.sh --suite "$SAMPLE_FOLDER" \
                              --builder "$BUILDER_IMAGE"
