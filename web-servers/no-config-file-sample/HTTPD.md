@@ -9,8 +9,8 @@ your application the build process must have `BP_WEB_SERVER` set to `httpd`.
 
 ```bash
 pack build httpd-no-config --path app \
-  --buildpack paketo-buildpacks/httpd \
-  --builder paketobuildpacks/builder-jammy-full:latest \
+  --buildpack docker.io/paketobuildpacks/web-servers:latest \
+  --builder docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest \
   --env BP_WEB_SERVER=httpd
 ```
 
@@ -42,8 +42,8 @@ to `htdocs`.
 ```bash
 mv app/public app/htdocs && \
 pack build httpd-custom-root --path app \
-  --buildpack paketo-buildpacks/httpd \
-  --builder paketobuildpacks/builder-jammy-full:latest \
+  --buildpack docker.io/paketobuildpacks/web-servers:latest \
+  --builder docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest \
   --env BP_WEB_SERVER=httpd \
   --env BP_WEB_SERVER_ROOT=htdocs \
 && mv app/htdocs app/public
@@ -65,7 +65,7 @@ curl -s localhost:8080
 
 The Paketo HTTPD Server Buildpack allows you to set up push state for your
 application. This means that regardless of the route that is requested,
-`index.html` will always be serverd. This comes in handy if you are serving a
+`index.html` will always be served. This comes in handy if you are serving a
 Javascript frontend app where the route exists within the app but not on the
 static file structure.
 
@@ -73,8 +73,8 @@ static file structure.
 
 ```bash
 pack build httpd-push-state --path app \
-  --buildpack paketo-buildpacks/httpd \
-  --builder paketobuildpacks/builder-jammy-full:latest \
+  --buildpack docker.io/paketobuildpacks/web-servers:latest \
+  --builder docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest \
   --env BP_WEB_SERVER=httpd \
   --env BP_WEB_SERVER_ENABLE_PUSH_STATE=true
 ```
@@ -102,8 +102,8 @@ the server to be redirected using the HTTPS protocol.
 
 ```bash
 pack build httpd-force-https --path app \
-  --buildpack paketo-buildpacks/httpd \
-  --builder paketobuildpacks/builder-jammy-full:latest \
+  --buildpack docker.io/paketobuildpacks/web-servers:latest \
+  --builder docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest \
   --env BP_WEB_SERVER=httpd \
   --env BP_WEB_SERVER_FORCE_HTTPS=true
 ```
@@ -136,15 +136,15 @@ binding
 ```
 
 To generate the `.htpasswd` file for the binding the `htpasswd` command line
-tool that is an httdp utility was used. For sample purposes the user added was
+tool that is an httpd utility was used. For sample purposes the user is
 `user` and the password is `password`.
 
 ### Building
 
 ```bash
 pack build httpd-basic-auth --path app \
-  --buildpack paketo-buildpacks/httpd \
-  --builder paketobuildpacks/builder-jammy-full:latest \
+  --buildpack docker.io/paketobuildpacks/web-servers:latest \
+  --builder docker.io/paketobuildpacks/ubuntu-noble-builder-buildpackless:latest \
   --volume "$(pwd)/binding:/bindings/auth" \
   --env BP_WEB_SERVER=httpd \
   --env SERVICE_BINDING_ROOT=/bindings
@@ -163,7 +163,7 @@ docker run --tty --rm \
 
 ### Viewing
 
-A standard with `curl -s localhost:8080` you should see an HTTP status code 401
+With a standard `curl -s localhost:8080` you should see an HTTP status code 401
 returned. Run the following:
 
 ```bash
