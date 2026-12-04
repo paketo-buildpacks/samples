@@ -60,8 +60,10 @@ jobs:
         # the Go buildpack has an unresolved issue on resolute and is out of scope here.
         # The python suite also stays on jammy-full: its samples (including uv/pixi) are
         # owned by the Python maintainers and don't opt into a resolute run/buildpack.
-        # dotnet-core, web-servers (httpd/nginx), ruby and php have no resolute-stack
-        # dependency binaries published upstream yet, so they also stay on jammy-full.
+        # The web-servers suite uses the Ubuntu Noble builder, whose bundled buildpacks
+        # include HTTPD and NGINX.
+        # dotnet-core, ruby and php have no resolute-stack dependency binaries published
+        # upstream yet, so they also stay on jammy-full.
         # (Note: java/deps and java/tools-build use the Clojure Tools buildpack, whose
         # Clojure CLI dependency is published amd64-only; that is fine here because the
         # GitHub-hosted runners are amd64, but those two samples cannot be built on
@@ -69,6 +71,8 @@ jobs:
         case "${{ matrix.suite }}" in
           ./java/*|nodejs|procfile)
             BUILDER="paketobuildpacks/ubuntu-resolute-builder:latest" ;;
+          web-servers)
+            BUILDER="paketobuildpacks/ubuntu-noble-builder:latest" ;;
           *)
             BUILDER="paketobuildpacks/builder-jammy-full:latest" ;;
         esac

@@ -24,5 +24,4 @@ jobs:
     - name: Test Web Servers Samples
       run: |
         ./scripts/smoke.sh --suite web-servers \
-                           --builder paketobuildpacks/builder-jammy-full:latest \
-                           --builder paketobuildpacks/builder-jammy-base:latest
+                           --builder paketobuildpacks/ubuntu-noble-builder:latest
