@@ -11,3 +11,8 @@
 ## Viewing
 
 Visit http://localhost:8080 in a browser.
+
+## Generating sample (for buildpack maintainers)
+
+1. `dotnet publish $(pwd)/../aspnet --runtime linux-x64 --self-contained false --output $(pwd)`
+2. `rm ./aspnet`
