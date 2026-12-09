@@ -133,6 +133,13 @@ updates:
   cooldown:
     default-days: 7
 
+- package-ecosystem: maven
+  directory: java/war-spring/
+  schedule:
+    interval: daily
+  cooldown:
+    default-days: 7
+
 - package-ecosystem: npm
   directory: nodejs/npm/
   schedule:
