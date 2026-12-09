@@ -72,6 +72,7 @@ jobs:
     - name: Test ${{ matrix.suite }}
       env:
         SUITE: ${{ matrix.suite }}
+        SBOM_OUTPUT_DIR: ${{ runner.temp }}/sbom
       run: |
         # Suites the Paketo Ubuntu Resolute builder can build are migrated to it.
         # Its bundled buildpacks cover Java/JVM, Node.js and Procfile out of the box.
@@ -94,6 +95,21 @@ jobs:
             BUILDER="paketobuildpacks/builder-jammy-full:latest" ;;
         esac
         ./scripts/smoke.sh --builder "$BUILDER" --suite "$SUITE"
+    - name: Name the SBOM artifact
+      id: sbom
+      if: ${{ startsWith(matrix.suite, './java/') }}
+      env:
+        SUITE: ${{ matrix.suite }}
+      run: |
+        # ./java/maven/smoke_test becomes sbom-java-maven
+        echo "name=sbom-$(echo "$SUITE" | sed -e 's|^\./||' -e 's|/smoke_test$||' -e 's|/|-|g')" >> "$GITHUB_OUTPUT"
+    - name: Upload SBOM
+      if: ${{ steps.sbom.outputs.name }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.sbom.outputs.name }}
+        path: ${{ runner.temp }}/sbom
+        retention-days: 7
 
     - name: File Issue
       if: ${{ failure() && github.event_name != 'pull_request' }}

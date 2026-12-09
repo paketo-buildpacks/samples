@@ -101,6 +101,7 @@ func testToolsBuildWithBuilder(builder string) func(*testing.T, spec.G, spec.S) 
 							"JAVA_TOOL_OPTIONS":          "-XX:MaxMetaspaceSize=100M",
 						}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123").
 						Execute(name, source)
 					Expect(err).ToNot(HaveOccurred(), logs.String)

@@ -97,6 +97,7 @@ func testWARWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 					image, logs, err = pack.Build.
 						WithPullPolicy("never").
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithEnv(map[string]string{"BP_TOMCAT_VERSION": "10.1"}).
 						Execute(name, source)
 					Expect(err).ToNot(HaveOccurred(), logs.String)

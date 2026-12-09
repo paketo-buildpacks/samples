@@ -93,6 +93,7 @@ func testGradleWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 						WithEnv(map[string]string{
 							"BP_NATIVE_IMAGE": "true", "BP_JVM_VERSION": "25"}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123")
 					// The Ubuntu Resolute builder's default run image is the full `run`
 					// variant; native images should run on the tiny run image, so opt into

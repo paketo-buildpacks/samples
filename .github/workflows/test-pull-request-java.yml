@@ -89,6 +89,7 @@ jobs:
       - name: Smoke Test Java samples
         env:
           SAMPLE_FOLDER: ${{ matrix.java_sample_folder }}
+          SBOM_OUTPUT_DIR: ${{ runner.temp }}/sbom
         run: |
           echo "About to run the smoke test script against this suite folder: $SAMPLE_FOLDER/smoke_test"
           export TESTCONTAINERS_RYUK_DISABLED=true
@@ -103,3 +104,16 @@ jobs:
 
           ./scripts/smoke.sh --suite "$SAMPLE_FOLDER" \
                              --builder "$BUILDER_IMAGE"
+      - name: Name the SBOM artifact
+        id: sbom
+        env:
+          SAMPLE_FOLDER: ${{ matrix.java_sample_folder }}
+        run: |
+          # java/maven/smoke_test becomes sbom-java-maven
+          echo "name=sbom-$(echo "$SAMPLE_FOLDER" | sed -e 's|/smoke_test$||' -e 's|/|-|g')" >> "$GITHUB_OUTPUT"
+      - name: Upload SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.sbom.outputs.name }}
+          path: ${{ runner.temp }}/sbom
+          retention-days: 7
