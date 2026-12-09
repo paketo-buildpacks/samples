@@ -2,10 +2,13 @@
 
 See [prerequisites](https://paketo.io/docs/howto/java/#prerequisites) of this sample.
 
+The application is the [Maven sample](../maven), compiled into an executable JAR before `pack` gets it.
+
 ## Building
 
 ```bash
-pack build applications/jar
+(cd ../maven && ./mvnw package)
+pack build applications/jar --path ../maven/target/demo-0.0.1-SNAPSHOT.jar
 ```
 
 ### Advanced
@@ -13,7 +16,7 @@ pack build applications/jar
 You can also select a specific builder and control the JVM version by passing additional arguments:
 
 ```bash
-pack build applications/jar --builder paketobuildpacks/ubuntu-resolute-builder --env BP_JVM_VERSION=17
+pack build applications/jar --path ../maven/target/demo-0.0.1-SNAPSHOT.jar --builder paketobuildpacks/ubuntu-resolute-builder --env BP_JVM_VERSION=17
 ```
 
 ## Running

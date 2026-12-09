@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
@@ -57,8 +58,7 @@ func testJarWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 				image     occam.Image
 				container occam.Container
 
-				name   string
-				source string
+				name string
 			)
 
 			it.Before(func() {
@@ -83,15 +83,15 @@ func testJarWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 				} else {
 					Expect(err).ToNot(HaveOccurred())
 				}
-
-				Expect(os.RemoveAll(source)).To(Succeed())
 			})
 
 			context("app uses jar", func() {
 				it("builds successfully", func() {
-					var err error
-					source, err = occam.Source(filepath.Join("../"))
-					Expect(err).NotTo(HaveOccurred())
+					// the jar is the maven sample, built here: it is not in the repository
+					maven := exec.Command("./mvnw", "--batch-mode", "--quiet", "package", "-DskipTests")
+					maven.Dir = filepath.Join("..", "..", "maven")
+					output, err := maven.CombinedOutput()
+					Expect(err).NotTo(HaveOccurred(), string(output))
 
 					var logs fmt.Stringer
 					image, logs, err = pack.Build.
@@ -99,7 +99,7 @@ func testJarWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 						WithBuilder(builder).
 						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithEnv(map[string]string{"BP_JVM_VERSION": "17"}).
-						Execute(name, source)
+						Execute(name, filepath.Join(maven.Dir, "target", "demo-0.0.1-SNAPSHOT.jar"))
 					Expect(err).ToNot(HaveOccurred(), logs.String)
 
 					Expect(logs).To(ContainLines(ContainSubstring("Paketo Buildpack for CA Certificates")))
