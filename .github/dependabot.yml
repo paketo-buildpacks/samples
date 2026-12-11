@@ -22,6 +22,13 @@ updates:
   cooldown:
     default-days: 7
 
+- package-ecosystem: sbt
+  directory: java/akka/
+  schedule:
+    interval: daily
+  cooldown:
+    default-days: 7
+
 - package-ecosystem: maven
   directory: java/application-insights/
   schedule:
@@ -128,6 +135,13 @@ updates:
 
 - package-ecosystem: maven
   directory: java/war/
+  schedule:
+    interval: daily
+  cooldown:
+    default-days: 7
+
+- package-ecosystem: maven
+  directory: java/war-spring/
   schedule:
     interval: daily
   cooldown:

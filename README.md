@@ -33,7 +33,6 @@ A collection of sample applications that can be built using Paketo Buildpacks.
 * [Maven](/java/maven)
 * [Native Image](/java/native-image)
 * [OpenTelemetry](/java/opentelemetry)
-* [Pre-compiled JAR](/java/jar)
 * [Scala Akka](/java/akka)
 * [WAR](/java/war)
 
