@@ -16,6 +16,7 @@ jobs:
     name: Prepare
     runs-on: ubuntu-latest
     outputs:
+      has_samples: ${{ steps.paths.outputs.has_samples }}
       matrix: ${{ steps.paths.outputs.matrix }}
     steps:
       - name: Checkout
@@ -60,15 +61,21 @@ jobs:
           # Once the smoke_test_folders are all found, we de duplicate them (`uniq`), remove extra empty lines (`\S`), and format them into a string
           # we end up with, for example, smoke_test_folders='"java/akka/smoke_test","java/kotlin/smoke_test","java/application-insights/smoke_test"'
           # see: https://stackoverflow.com/a/8721550/24069 for usage of paste
-          smoke_test_folders=$( echo -e $smoke_test_folders | uniq  | grep "\S" | paste -s -d, -)
+          smoke_test_folders=$( echo -e $smoke_test_folders | uniq  | grep "\S" | paste -s -d, - || true)
 
           echo "These are the Java folders where we found changes for this PR : $changed_java_folders" >> $GITHUB_STEP_SUMMARY
           echo "These are the Java folders where we found changes AND the presence of smoke tests for this PR : $smoke_test_folders" >> $GITHUB_STEP_SUMMARY
+          if [ -n "$smoke_test_folders" ]; then
+            echo "has_samples=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_samples=false" >> $GITHUB_OUTPUT
+          fi
           echo "matrix={\"java_sample_folder\":[$smoke_test_folders]}" >> $GITHUB_OUTPUT
           echo "This is how the matrix will look like: $(cat $GITHUB_OUTPUT)"
 
   smoke:
     needs: prepare
+    if: needs.prepare.outputs.has_samples == 'true'
     name: Smoke Tests
     runs-on: ubuntu-latest
     strategy:
