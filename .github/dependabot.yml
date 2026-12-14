@@ -133,7 +133,7 @@ updates:
   cooldown:
     default-days: 7
 
-- package-ecosystem: maven
+- package-ecosystem: gradle
   directory: java/war/
   schedule:
     interval: daily
