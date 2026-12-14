@@ -102,6 +102,7 @@ func testMavenNodeWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 					image, logs, err = pack.Build.
 						WithPullPolicy("never").
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123").
 						WithEnv(map[string]string{
 							"BP_JVM_VERSION":       "17",
