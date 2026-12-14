@@ -102,6 +102,7 @@ func testGradleWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 							"SERVICE_BINDING_ROOT":     "/bindings",
 						}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123").
 						WithVolumes(fmt.Sprintf("%s:/bindings/gradle-wrapper", filepath.Join(source, "bindings/gradle-wrapper"))).
 						Execute(name, source)
