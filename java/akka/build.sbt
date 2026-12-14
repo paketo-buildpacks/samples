@@ -6,7 +6,7 @@ lazy val root = (project in file(".")).
   settings(
     inThisBuild(List(
       organization    := "com.example",
-      scalaVersion    := "2.13.16"
+      scalaVersion    := "3.10.1"
     )),
     name := "akka-http-quickstart-scala",
     libraryDependencies ++= Seq(
