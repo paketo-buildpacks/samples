@@ -100,6 +100,7 @@ func testQuarkusWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 							"BP_NATIVE_IMAGE_BUILT_ARTIFACT":       "native-sources/getting-started-*-runner.jar",
 						}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123")
 					// The Ubuntu Resolute builder's default run image is the full `run`
 					// variant; native images should run on the tiny run image, so opt into

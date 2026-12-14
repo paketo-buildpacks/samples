@@ -101,6 +101,7 @@ func testOpentelemetryWithBuilder(builder string) func(*testing.T, spec.G, spec.
 							"BP_OPENTELEMETRY_ENABLED": "true",
 						}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithBuildpacks(
 							"paketo-buildpacks/java",
 							"docker.io/paketobuildpacks/opentelemetry",

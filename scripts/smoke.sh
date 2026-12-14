@@ -59,6 +59,7 @@ function main() {
     util::print::info "No suites specified. Running all tests. This will take a while..."
   fi
 
+  docker::disable_containerd_snapshotter
   tools::install
   for name in "${builderArray[@]}"; do
     builder::pull "${name}"
@@ -67,6 +68,28 @@ function main() {
   done
 
   tests::run ${builderArray[@]/#/--name } ${suiteArray[@]/#/--suite }
+}
+
+function docker::disable_containerd_snapshotter() {
+  local attempt
+
+  if [[ "${GITHUB_ACTIONS:-}" != "true" ]]; then
+    return
+  fi
+
+  util::print::title "Disabling Docker containerd snapshotter..."
+
+  echo '{"features": {"containerd-snapshotter": false}}' | sudo tee /etc/docker/daemon.json > /dev/null
+  sudo systemctl restart docker
+
+  for (( attempt = 1; attempt <= 30; attempt++ )); do
+    if docker info > /dev/null 2>&1; then
+      return
+    fi
+    sleep 1
+  done
+
+  util::print::error "Docker did not become ready after disabling the containerd snapshotter."
 }
 
 function usage() {

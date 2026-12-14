@@ -24,3 +24,8 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
+// Gradle 9 also builds a jar with assemble; the buildpack needs the war alone
+jar {
+    enabled = false
+}
