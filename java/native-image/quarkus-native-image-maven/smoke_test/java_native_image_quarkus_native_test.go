@@ -94,12 +94,13 @@ func testQuarkusWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 						WithEnv(map[string]string{
 							"BP_JVM_VERSION":                       "25",
 							"BP_NATIVE_IMAGE":                      "true",
-							"BP_MAVEN_BUILD_ARGUMENTS":             "-Dquarkus.package.type=native-sources -Dmaven.test.skip=true package",
+							"BP_MAVEN_BUILD_ARGUMENTS":             "-Dquarkus.native.enabled=true -Dquarkus.native.sources-only=true -Dmaven.test.skip=true package",
 							"BP_MAVEN_BUILT_ARTIFACT":              "target/native-sources",
 							"BP_NATIVE_IMAGE_BUILD_ARGUMENTS_FILE": "native-sources/native-image.args",
 							"BP_NATIVE_IMAGE_BUILT_ARTIFACT":       "native-sources/getting-started-*-runner.jar",
 						}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123")
 					// The Ubuntu Resolute builder's default run image is the full `run`
 					// variant; native images should run on the tiny run image, so opt into

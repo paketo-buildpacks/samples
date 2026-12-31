@@ -100,6 +100,7 @@ func testKotlinWithBuilder(builder string) func(*testing.T, spec.G, spec.S) {
 							"BP_GRADLE_BUILT_ARTIFACT": "build/libs/*-SNAPSHOT.jar",
 						}).
 						WithBuilder(builder).
+						WithSBOMOutputDir(os.Getenv("SBOM_OUTPUT_DIR")).
 						WithGID("123").
 						Execute(name, source)
 					Expect(err).ToNot(HaveOccurred(), logs.String)

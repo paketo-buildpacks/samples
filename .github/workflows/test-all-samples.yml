@@ -11,6 +11,9 @@ on:
     paths:
     - 'scripts/.util/tools.json'
 
+permissions:
+  contents: read
+
 jobs:
   prepare:
     name: Prepare
@@ -19,7 +22,9 @@ jobs:
       matrix: ${{ steps.paths.outputs.matrix }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - name: Discover changed paths
         id: paths
         run: |
@@ -38,6 +43,9 @@ jobs:
     needs: prepare
     name: Smoke Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -45,14 +53,26 @@ jobs:
 
     steps:
     - name: Setup Go
-      uses: actions/setup-go@v7
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version: 1.25.x
 
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+
+    # Causes errors when exporting images with pack
+    - name: Disable containerd snapshotter
+      if: matrix.suite == 'web-servers'
+      run: |
+        echo '{"features": {"containerd-snapshotter": false}}' | sudo tee /etc/docker/daemon.json
+        sudo systemctl restart docker
 
     - name: Test ${{ matrix.suite }}
+      env:
+        SUITE: ${{ matrix.suite }}
+        SBOM_OUTPUT_DIR: ${{ runner.temp }}/sbom
       run: |
         # Suites the Paketo Ubuntu Resolute builder can build are migrated to it.
         # Its bundled buildpacks cover Java/JVM, Node.js and Procfile out of the box.
@@ -60,31 +80,53 @@ jobs:
         # the Go buildpack has an unresolved issue on resolute and is out of scope here.
         # The python suite also stays on jammy-full: its samples (including uv/pixi) are
         # owned by the Python maintainers and don't opt into a resolute run/buildpack.
-        # dotnet-core, web-servers (httpd/nginx), ruby and php have no resolute-stack
-        # dependency binaries published upstream yet, so they also stay on jammy-full.
+        # The web-servers suite also uses the Resolute builder, whose bundled
+        # buildpacks include HTTPD and NGINX.
+        # dotnet-core, ruby and php have no resolute-stack dependency binaries published
+        # upstream yet, so they also stay on jammy-full.
         # (Note: java/deps and java/tools-build use the Clojure Tools buildpack, whose
         # Clojure CLI dependency is published amd64-only; that is fine here because the
         # GitHub-hosted runners are amd64, but those two samples cannot be built on
         # arm64 with any builder until an arm64 Clojure CLI is published upstream.)
-        case "${{ matrix.suite }}" in
-          ./java/*|nodejs|procfile)
+        case "$SUITE" in
+          ./java/*|nodejs|procfile|web-servers)
             BUILDER="paketobuildpacks/ubuntu-resolute-builder:latest" ;;
           *)
             BUILDER="paketobuildpacks/builder-jammy-full:latest" ;;
         esac
-        ./scripts/smoke.sh --builder "$BUILDER" --suite ${{ matrix.suite }}
+        ./scripts/smoke.sh --builder "$BUILDER" --suite "$SUITE"
+    - name: Name the SBOM artifact
+      id: sbom
+      if: ${{ startsWith(matrix.suite, './java/') }}
+      env:
+        SUITE: ${{ matrix.suite }}
+      run: |
+        # ./java/maven/smoke_test becomes sbom-java-maven
+        echo "name=sbom-$(echo "$SUITE" | sed -e 's|^\./||' -e 's|/smoke_test$||' -e 's|/|-|g')" >> "$GITHUB_OUTPUT"
+    - name: Upload SBOM
+      if: ${{ steps.sbom.outputs.name }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.sbom.outputs.name }}
+        path: ${{ runner.temp }}/sbom
+        retention-days: 7
 
     - name: File Issue
       if: ${{ failure() && github.event_name != 'pull_request' }}
+      env:
+        PAKETO_BOT_GITHUB_TOKEN: ${{ secrets.PAKETO_BOT_GITHUB_TOKEN }}
+        SUITE: ${{ matrix.suite }}
+        REPOSITORY: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}
       run: |
-        echo "${{ secrets.PAKETO_BOT_GITHUB_TOKEN }}" | gh auth login --with-token
+        echo "$PAKETO_BOT_GITHUB_TOKEN" | gh auth login --with-token
         failure_issue=$(gh issue list --json number --label "test-failure" --jq .[0].number)
-        if [ -z $failure_issue ]; \
+        if [ -z "$failure_issue" ]; \
         then gh issue create \
         --title "Failure: 'Test All Samples' workflow" \
         --label "test-failure" \
-        --body "[Test ${{ matrix.suite }} workflow](https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}) failed. Please take a look to ensure samples are working. (cc @paketo-buildpacks/content-maintainers)" \
-        -R ${{github.repository}}; \
-        else gh issue comment $failure_issue --body "Another failure occurred: [Test ${{ matrix.suite }} workflow](https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}) failed."; \
+        --body "[Test $SUITE workflow](https://github.com/$REPOSITORY/actions/runs/$RUN_ID) failed. Please take a look to ensure samples are working. (cc @paketo-buildpacks/content-maintainers)" \
+        -R "$REPOSITORY"; \
+        else gh issue comment "$failure_issue" --body "Another failure occurred: [Test $SUITE workflow](https://github.com/$REPOSITORY/actions/runs/$RUN_ID) failed."; \
         fi
-        echo $failure_issue
+        echo "$failure_issue"

@@ -1,18 +1,12 @@
 plugins {
 	id("org.springframework.boot") version "4.1.+"
 	id("io.spring.dependency-management") version "1.1.+"
-	kotlin("jvm") version "2.2.+"
-	kotlin("plugin.spring") version "2.2.+"
+	kotlin("jvm") version "2.3.+"
+	kotlin("plugin.spring") version "2.3.+"
 }
 
 group = "io.paketo"
 version = "0.0.1-SNAPSHOT"
-
-java {
-  toolchain {
-    languageVersion = JavaLanguageVersion.of(21)
-  }
-}
 
 tasks.getByName<Jar>("jar") {
 	enabled = false

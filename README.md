@@ -19,6 +19,9 @@ A collection of sample applications that can be built using Paketo Buildpacks.
     suites accordingly.
   * Run `./scripts/generate-test-workflow.sh -l <language_family_name>` to
     generate a Github Actions workflow that runs the tests.
+* Samples must include source and be built by the buildpacks. Do not add
+  pre-compiled or pre-published applications, such as an exploded JAR or .NET
+  publish output.
 * Update README.md.
 
 ## Samples
@@ -33,7 +36,6 @@ A collection of sample applications that can be built using Paketo Buildpacks.
 * [Maven](/java/maven)
 * [Native Image](/java/native-image)
 * [OpenTelemetry](/java/opentelemetry)
-* [Pre-compiled JAR](/java/jar)
 * [Scala Akka](/java/akka)
 * [WAR](/java/war)
 
